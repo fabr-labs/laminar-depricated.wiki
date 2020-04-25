@@ -16,11 +16,11 @@ export const flowController = createFlow({ middleware: [] });
 A flow is a function that returns an array of steps to be executed in order. Steps can be synchronous, or asynchronous, but a step must complete before the next step is started. 
 
 ```JavaScript
-export basicFlow() {
+export function basicFlow() {
 
   return [
     { id: 'firstStep', call: ({ message }) => console.log(message), args: { message: 'This is the first step' }},
-    { id: 'secondStep', call: () => console.log('This is the second step') }},
+    { id: 'secondStep', call: () => console.log('This is the second step') },
   ]
 }
 
