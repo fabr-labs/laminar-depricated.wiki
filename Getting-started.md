@@ -19,10 +19,41 @@ A flow is a function that returns an array of steps to be executed in order. Ste
 export function basicFlow() {
 
   return [
-    { id: 'firstStep', call: ({ message }) => console.log(message), args: { message: 'This is the first step' }},
-    { id: 'secondStep', call: () => console.log('This is the second step') },
+    { id: 'firstStep', call: ({ message }) => console.log(message), args: { message: 'The first step' }},
+    { id: 'secondStep', call: ({ message }) => console.log(message), args: { message: 'The second step' }},
   ]
 }
-
-
 ```
+
+## Flow steps
+At its core, Lamnr does one thing. It takes the current flow step, and calls the function passed to call with the argument passed to args. That's it.
+
+```JavaScript
+  { id: 'exampleStep', call: ({ x, y }) => console.log(x, y), args: { x: 1, y: 2 }},
+  // Is equivalent to 
+  console.log(1, 2)
+```
+
+## But why?
+The reason for this approach to calling otherwise simple functions, is that it allows us to organise our code in a linear fashion, that is, it allows us to construct our controllers in a way that's easy to think about, and easy to follow. The code executes just as we read it in the page; top to bottom.
+
+The other main advantage of following this pattern is how the functions are called. Before executing each function we pass the step along a chain of predefined middleware. This allows us to do all sorts of cool things. 
+
+## Middleware 
+There are two distinct types of middleware in Lamnr. Those that control side effects and those that transform the body of the step for convenience. 
+
+Side effects can store data, make requests, log to console, collect analytics. Anything that you would consider a side effect to your controller code.
+
+Transformers simply take a step as defied in your controller and modify it so we are free to use cleaner, more declarative syntax.
+
+### Example
+
+
+
+
+
+
+
+
+
+
