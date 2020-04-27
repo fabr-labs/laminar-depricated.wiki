@@ -62,23 +62,23 @@ The other advantage of following this pattern is how the functions are called. B
 ## Middleware 
 There are two distinct types of middleware in Lamnr. Those that initiate side effects and those that transform the body of the step for convenience. 
 
-Side effects can store data, make fetch requests, log to console, collect analytics. Anything that you would consider a side effect to your controller code.
+**Side effects** can store data, make fetch requests, log to console, collect analytics. Anything that you would consider a side effect to your controller code.
 
-Transformers simply take a step as defied in your controller and modify it so we are free to use cleaner, more declarative syntax.
+**Transformers** simply take a step as defied in your controller and modify it so we are free to use cleaner, more declarative syntax.
 
 ### Examples
 
 Consider making a get request using just the core properties.  
 
 ```JavaScript
-  export function fetchExampleFlow({ id }) {
+export function fetchExampleFlow({ id }) {
 
   return [
     { id: 'nativeFetch', call: fetch, args: `http://some-awesome-service.com/data/${id}` }
   ]
 }
 ```
-Using a transformer, we could write this in a more declarative way to help keep things clean and easy to read. The middleware simply watches for the get property, and modifies the step to the format above before executing the call method. 
+Using a transformer, we could write this in a more declarative way to help keep things clean and easy to read. The middleware simply watches for the get property, and maps the step to the format above before passing the object along the rest of the middleware chain.
 
 ```JavaScript
 // Simplified middleware example
@@ -102,9 +102,37 @@ export const getMiddleware = next => ({ directive }) => {
 ```
 _This is a fairly trivial example, but as you'll see, steps can quickly get quite complex and middleware allows us to abstract away that complexity_
 
+## So now what?
+OK, so you'll probably want to do something with the data returned by get.
 
+Let's look at a side effect middleware for storing data in Redux.
 
+```JavaScript
+// Simplified middleware example
+export const reduxStoreMiddleware = store => next => ({ directive }) => {
 
+  // This will be the value returned from the call method. 
+  const result = next({ directive });
+
+  // This is the side effect
+  if (directive.store) {
+    store.dispatch({ type: directive.store, data: result });
+  }
+
+  // Return the result as it will be passed through to the rest of the middleware stack. 
+  return result;
+};
+```
+
+ Now we can store the response to our fetch request. 
+```JavaScript
+  export function fetchExampleFlow({ id }) {
+
+  return [
+    { id: 'fetchData', get: `http://some-awesome-service.com/user/${id}`, store: 'SET_USER_DATA' }
+  ]
+}
+```
 
 
 
