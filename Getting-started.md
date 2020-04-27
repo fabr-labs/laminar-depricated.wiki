@@ -34,6 +34,17 @@ At its core, Lamnr does one thing. It takes the current flow step, and calls the
   console.log(1, 2)
 ```
 
+## Executing a flow
+To start a flow, we push it onto the Lamnr call stack via the `flowController`.
+
+```JavaScript
+import { flowController } from '../..';
+import { basicFlow } from '../..';
+
+flowController.pushFlow({ flow: basicFlow, args: {} });
+```
+_We use the same function/args pattern as in the flow steps to pass arguments to the flow to be executed._
+
 ## But why?
 The reason for this approach to calling otherwise simple functions, is that it allows us to organise our code in a linear fashion, that is, it allows us to construct our controllers in a way that's easy to think about, and easy to follow. The code executes just as we read it in the page; top to bottom.
 
