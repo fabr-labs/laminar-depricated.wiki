@@ -12,8 +12,26 @@ import { createFlow } from 'lamnr';
 export const flowController = createFlow({ middleware: [] });
 ```
 
+## Flow steps
+Flow steps take 4 properties.
+```TypeScript
+{
+  id: string;
+  call: (args: any) => {};
+  args?: any;
+  onError?: errorMiddleware[]
+}
+```
+At its core, Lamnr does one thing. It takes the function defined on the call method, and calls it with the  optional argument/s from the args property. If the function throws an error, the error is handled by the array of error handling middleware, if any are defined.
+
+```JavaScript
+  { id: 'exampleStep', call: ({ x, y }) => console.log(x, y), args: { x: 1, y: 2 }},
+  // Is equivalent to 
+  console.log(1, 2)
+```
+
 ## Basic flow
-A flow is a function that returns an array of steps to be executed in order. Steps can be synchronous, or asynchronous, but a step must complete before the next step is started. 
+A flow is a function that returns an array of steps to be executed in order. A step's call method can be synchronous, or asynchronous, but it must complete before the next step is started. 
 
 ```JavaScript
 export function basicFlow() {
@@ -25,17 +43,8 @@ export function basicFlow() {
 }
 ```
 
-## Flow steps
-At its core, Lamnr does one thing. It takes the current flow step, and calls the function passed to call with the argument passed to args. That's it.
-
-```JavaScript
-  { id: 'exampleStep', call: ({ x, y }) => console.log(x, y), args: { x: 1, y: 2 }},
-  // Is equivalent to 
-  console.log(1, 2)
-```
-
 ## Executing a flow
-To start a flow, we push it onto the Lamnr call stack via the `flowController`.
+To start a flow, we push it onto the Lamnr call stack via an instance of the `flowController`.
 
 ```JavaScript
 import { flowController } from '../..';
