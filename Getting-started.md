@@ -133,6 +133,6 @@ export const reduxStoreMiddleware = store => next => ({ directive }) => {
   ]
 }
 ```
-
+In reality, the above example would be a bit more complicated as we'd need to define a wrapper around the fetch function to handle errors correctly, but it should give you an idea on how Lamnr works. 
 
 
