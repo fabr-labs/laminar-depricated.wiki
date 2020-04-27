@@ -57,19 +57,50 @@ _We use the same function/args pattern as in the flow steps to pass arguments to
 ## But why?
 The reason for this approach to calling otherwise simple functions, is that it allows us to organise our code in a linear fashion, that is, it allows us to construct our controllers in a way that's easy to think about, easy to follow and easy to debug. The code executes just as we read it in the page; top to bottom.
 
-The other main advantage of following this pattern is how the functions are called. Before executing each function we pass the step along a chain of predefined middleware. This allows us to do all sorts of cool things. 
+The other advantage of following this pattern is how the functions are called. Before executing each function we pass the step along a chain of predefined middleware. This allows us to do all sorts of cool things. 
 
 ## Middleware 
-There are two distinct types of middleware in Lamnr. Those that control side effects and those that transform the body of the step for convenience. 
+There are two distinct types of middleware in Lamnr. Those that initiate side effects and those that transform the body of the step for convenience. 
 
-Side effects can store data, make requests, log to console, collect analytics. Anything that you would consider a side effect to your controller code.
+Side effects can store data, make fetch requests, log to console, collect analytics. Anything that you would consider a side effect to your controller code.
 
 Transformers simply take a step as defied in your controller and modify it so we are free to use cleaner, more declarative syntax.
 
-### Example
+### Examples
 
+Consider making a get request using just the core properties.  
 
+```JavaScript
+  export function fetchExampleFlow({ id }) {
 
+  return [
+    { id: 'nativeFetch', call: fetch, args: `http://some-awesome-service.com/data/${id}` }
+  ]
+}
+```
+Using a transformer, we could write this in a more declarative way to help keep things clean and easy to read. The middleware simply watches for the get property, and modifies the step to the format above before executing the call method. 
+
+```JavaScript
+// Simplified middleware example
+export const getMiddleware = next => ({ directive }) => {
+
+  if (directive.get) {
+    return next({ directive: { call: fetch, args: directive.get, ...directive }});
+  }
+
+  return  next({ directive });
+};
+```
+ Now we can write our step like this. 
+```JavaScript
+  export function fetchExampleFlow({ id }) {
+
+  return [
+    { id: 'declarativeFetch', get: `http://some-awesome-service.com/data/${id}` }
+  ]
+}
+```
+_This is a fairly trivial example, but as you'll see, steps can quickly get quite complex and middleware allows us to abstract away that complexity_
 
 
 
